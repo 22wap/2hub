@@ -15,19 +15,18 @@ import { loadHealth } from "./sources/health";
 import { createTask, loadTasks, setTaskDone } from "./sources/tasks";
 
 const sources = {
-  tasks: cached(30_000, loadTasks),
-  finance: cached(5 * 60_000, loadFinance),
-  gitea: cached(60_000, loadGitea),
-  deploys: cached(60_000, loadDeploys),
-  health: cached(60_000, loadHealth),
+  tasks: cached("tasks", 30_000, loadTasks),
+  finance: cached("finance", 5 * 60_000, loadFinance),
+  gitea: cached("gitea", 60_000, loadGitea),
+  deploys: cached("deploys", 60_000, loadDeploys),
+  health: cached("health", 60_000, loadHealth),
 };
 
-/** One failing upstream must not blank the dashboard: each section reports its own error. */
+/** One failing upstream must not blank the dashboard: each section reports its own error (logged by `cached`). */
 async function section<T>(p: Promise<T>): Promise<Section<T>> {
   try {
     return { ok: true, data: await p };
   } catch (e) {
-    console.error("[dashboard]", e);
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
 }

@@ -1,5 +1,5 @@
 import { Grip, RefreshCw, Settings as SettingsIcon } from "lucide-preact";
-import { useCallback, useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { DEFAULT_PINNED } from "../shared/apps";
 import type { AuthState, Dashboard, Prefs } from "../shared/types";
 import { api, dashboardCache, prefsCache, Unauthorized } from "./api";
@@ -15,6 +15,7 @@ import { TasksDetail, TasksTile } from "./components/Tasks";
 import { greeting, relative } from "./format";
 
 const REFRESH_MS = 2 * 60_000;
+const VISIBLE_REFRESH_MIN_MS = 30_000;
 const PRIVACY_KEY = "2hub:privacy";
 
 type Detail = "tasks" | "finance" | "gitea" | "deploys" | null;
@@ -54,7 +55,9 @@ export function App() {
   const [toastMsg, toast] = useToast();
   const now = useClock();
 
+  const lastRefresh = useRef(0);
   const refresh = useCallback(async (fresh = false) => {
+    lastRefresh.current = Date.now();
     setLoading(true);
     try {
       const [d, p] = await Promise.all([api.dashboard(fresh), api.prefs()]);
@@ -79,7 +82,9 @@ export function App() {
   useEffect(() => {
     refresh();
     const id = setInterval(() => document.visibilityState === "visible" && refresh(), REFRESH_MS);
-    const onVisible = () => document.visibilityState === "visible" && refresh();
+    // Coming back to the tab refreshes, but not more often than the server cache could change.
+    const onVisible = () =>
+      document.visibilityState === "visible" && Date.now() - lastRefresh.current >= VISIBLE_REFRESH_MIN_MS && refresh();
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       clearInterval(id);
@@ -113,7 +118,8 @@ export function App() {
   }
 
   const health = dash?.health.ok ? dash.health.data : null;
-  const onTaskChange = () => refresh(true);
+  // The task routes already invalidate the tasks cache server-side; no need to refetch every upstream.
+  const onTaskChange = () => refresh();
 
   return (
     <>

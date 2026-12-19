@@ -12,7 +12,7 @@ server/   Hono sur Bun : API /api, passkeys, fichiers statiques de dist/
 shared/   catalogue d'apps (shared/apps.ts) + types de l'API
 ```
 
-- `GET /api/dashboard` regroupe toutes les sources. Chaque source est en cache côté serveur (Vikunja 30 s, Sure 5 min, autres 60 s). Une source en erreur n'affecte que son widget.
+- `GET /api/dashboard` regroupe toutes les sources. Chaque source est en cache côté serveur (Vikunja 30 s, Sure 5 min, autres 60 s) et n'est rechargée qu'à la demande : rien ne tourne quand personne ne regarde. Une source en erreur n'affecte que son widget ; l'erreur est gardée en cache avec un délai croissant (15 s, 30 s… jusqu'à 10 min) avant de réessayer, sauf actualisation manuelle.
 - `POST /api/tasks` (création dans l'Inbox Vikunja, échéance aujourd'hui 18h) et `POST /api/tasks/:id/done`.
 - `GET/PUT /api/prefs` : raccourcis épinglés, stockés côté serveur pour être identiques sur tous les navigateurs.
 - Les tokens des services restent côté serveur ; le navigateur n'a qu'un cookie de session `HttpOnly; SameSite=Strict`.
