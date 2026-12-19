@@ -1,11 +1,12 @@
-FROM oven/bun:1.3-alpine AS build
+FROM oven/bun:1.5-alpine AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 
-FROM oven/bun:1.3-alpine
+# Bun 1.3 kept an idle server GC-ing about once a second (~1 % CPU); 1.5 goes quiet once the heap stops changing.
+FROM oven/bun:1.5-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 DATA_DIR=/data
 COPY package.json bun.lock ./
