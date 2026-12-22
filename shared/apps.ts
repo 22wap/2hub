@@ -55,7 +55,7 @@ export const APP_GROUPS: AppGroup[] = [
       { id: "coolify", name: "Coolify", url: "https://cool.nobrega.fr", icon: "server-cog", hue: 275, hint: "2serv", keywords: "deploy" },
       { id: "uptime", name: "Uptime Kuma", url: "https://up.nobrega.fr", icon: "activity", hue: 140, hint: "Uptime", keywords: "kuma status" },
       { id: "beszel", name: "Beszel", url: "https://monitor.nobrega.fr", icon: "gauge", hue: 175, hint: "Monitoring", keywords: "monitor cpu" },
-      { id: "github", name: "GitHub", url: "https://github.com/arthurnbr", icon: "code-xml", hue: 0, hint: "arthurnbr", keywords: "git" },
+      { id: "github", name: "GitHub", url: "https://github.com/22wap", icon: "code-xml", hue: 0, hint: "22wap", keywords: "git" },
     ],
   },
 ];
